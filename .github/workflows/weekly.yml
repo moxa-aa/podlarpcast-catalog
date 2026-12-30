@@ -1,0 +1,48 @@
+name: Weekly catalog
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the public Podcast Index dump
+        run: |
+          set -o pipefail
+          mkdir dump
+          curl -fsSL --retry 3 -A "PodLarpCast-catalog/1.0 (+https://github.com/${{ github.repository }})" \
+            https://public.podcastindex.org/podcastindex_feeds.db.tgz | tar xzf - -C dump
+
+      - name: Build
+        run: python3 build_catalog.py dump/podcastindex_feeds.db out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="catalog-$(date -u +%Y-%m-%d)-${{ github.run_number }}"
+          gh release create "$tag" out/*.xz out/manifest.json \
+            --title "$tag" --notes "Weekly build from the public Podcast Index dump." --latest
+
+      # The commit also keeps the schedule alive: GitHub disables cron
+      # in repositories without activity for 60 days.
+      - name: Record the manifest
+        run: |
+          cp out/manifest.json manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "chore: Update catalog manifest" && git push

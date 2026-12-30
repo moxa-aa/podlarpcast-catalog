@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "built": 1798594915,
+  "files": {
+    "catalog-core": {
+      "shows": 148510,
+      "bytes": 44916736,
+      "sha256": "edfbda685b2ffc86c80b670a3bbef82543a19b4cebc3f24ad922189c17bcb3c1",
+      "download": "catalog-core.sqlite.xz",
+      "downloadBytes": 14428612
+    },
+    "catalog-full": {
+      "shows": 703670,
+      "bytes": 207319040,
+      "sha256": "ba0f391d1b0be84b96e5a71d1d959605ea5300112272510e5b279753c13a63db",
+      "download": "catalog-full.sqlite.xz",
+      "downloadBytes": 63950864
+    }
+  }
+}

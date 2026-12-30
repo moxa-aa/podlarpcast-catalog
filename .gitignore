@@ -1,0 +1,6 @@
+dump/
+out/
+*.db
+*.sqlite
+*.xz
+__pycache__/
